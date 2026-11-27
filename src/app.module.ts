@@ -4,6 +4,9 @@ import { AppService } from './app.service.js';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { LoggerModule } from 'nestjs-pino';
 import { PrismaModule } from './prisma/prisma.module.js';
+import { OrderModule } from './order/order.module.js';
+import { UserModule } from './user/user.module.js';
+import { WarehouseModule } from './warehouse/warehouse.module.js';
 
 @Module({
   imports: [
@@ -31,6 +34,9 @@ import { PrismaModule } from './prisma/prisma.module.js';
       inject: [ConfigService],
     }),
     PrismaModule,
+    OrderModule,
+    UserModule,
+    WarehouseModule,
   ],
   controllers: [AppController],
   providers: [AppService],
