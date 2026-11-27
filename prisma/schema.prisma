@@ -11,3 +11,56 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+enum ORDER_STATUS{
+  PENDING
+  PROCESSING
+  FULFILLED
+  FAILED
+  CANCELLED
+}
+
+model Order{
+ id String @default(uuid()) @id
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ paymentId String?
+ status ORDER_STATUS @default(PENDING)
+ orderItems ORDER_ITEM[]  
+ userId String
+ user User @relation(fields: [userId], references: [id])
+}
+
+model ORDER_ITEM{
+ id String @default(uuid()) @id
+ orderId String
+ productId String
+ price Decimal @db.Decimal(10,2)
+ quantity Int
+ productTitle String
+ product Product @relation(fields: [productId], references: [id])
+ order Order @relation(fields: [orderId], references: [id])
+ @@index([orderId])
+ @@index([productId])
+ @@unique([orderId,productId])
+}
+
+model User{
+  id String @default(uuid()) @id
+  name String
+  email String @unique
+  orders Order[]
+}
+
+model Product{
+  id String @default(uuid()) @id
+  title String
+  description String?
+  image String?
+  quantity Int @default(1)
+  price Decimal @db.Decimal(10,2)
+  orderItems ORDER_ITEM[]
+  isActive Boolean @default(true)
+}
+
+
