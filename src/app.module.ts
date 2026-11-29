@@ -7,6 +7,8 @@ import { PrismaModule } from './prisma/prisma.module.js';
 import { OrderModule } from './order/order.module.js';
 import { UserModule } from './user/user.module.js';
 import { WarehouseModule } from './warehouse/warehouse.module.js';
+import { PaymentModule } from './payment/payment.module.js';
+import { ProductModule } from './product/product.module.js';
 
 @Module({
   imports: [
@@ -37,6 +39,8 @@ import { WarehouseModule } from './warehouse/warehouse.module.js';
     OrderModule,
     UserModule,
     WarehouseModule,
+    PaymentModule,
+    ProductModule,
   ],
   controllers: [AppController],
   providers: [AppService],

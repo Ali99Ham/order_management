@@ -7,7 +7,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 
-export class CreateOrderDTO {
+export class OrderDTO {
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => OrderItemDTO)

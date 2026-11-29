@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { CreateOrderDTO } from './dto/createOrder.dto.js';
+import { OrderDTO } from './dto/createOrder.dto.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { ORDER_STATUS } from '../generated/prisma/enums.js';
 import { WarehouseService } from '../warehouse/warehouse.service.js';
@@ -11,7 +11,7 @@ export class OrderService {
     private readonly wareHouseService: WarehouseService,
   ) {}
 
-  async createOrder(newOrder: CreateOrderDTO) {
+  async createOrder(newOrder: OrderDTO) {
     //1-  extract product ids
     const quantityByProductId = new Map<string, number>();
     newOrder.orderItems.forEach((item) => {
@@ -29,7 +29,7 @@ export class OrderService {
     await this.wareHouseService.reserveStock(newOrder);
 
     //4-  create the order
-    this.prisma.order.create({
+    return this.prisma.order.create({
       data: {
         userId: 'd1c5c377-2d2c-4dc4-9972-3e4106a8fec3',
         status: ORDER_STATUS.PENDING,
@@ -42,6 +42,18 @@ export class OrderService {
           })),
         },
       },
+      select: {
+        id: true,
+        orderItems: true,
+      },
+    });
+  }
+
+  async updateOrderSessionID(orderId: string, paymentId: string) {
+    return await this.prisma.order.update({
+      where: { id: orderId },
+      data: { paymentId: paymentId },
+      select: { id: true },
     });
   }
 }
