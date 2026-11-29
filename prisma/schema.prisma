@@ -26,12 +26,12 @@ model Order{
  updatedAt DateTime @updatedAt
  paymentId String?
  status ORDER_STATUS @default(PENDING)
- orderItems ORDER_ITEM[]  
+ orderItems OrderItem[]  
  userId String
  user User @relation(fields: [userId], references: [id])
 }
 
-model ORDER_ITEM{
+model OrderItem{
  id String @default(uuid()) @id
  orderId String
  productId String
@@ -59,7 +59,7 @@ model Product{
   image String?
   quantity Int @default(1)
   price Decimal @db.Decimal(10,2)
-  orderItems ORDER_ITEM[]
+  orderItems OrderItem[]
   isActive Boolean @default(true)
 }
 

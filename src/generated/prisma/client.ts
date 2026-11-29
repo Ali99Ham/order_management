@@ -47,10 +47,10 @@ export { Prisma }
  */
 export type Order = Prisma.OrderModel
 /**
- * Model ORDER_ITEM
+ * Model OrderItem
  * 
  */
-export type ORDER_ITEM = Prisma.ORDER_ITEMModel
+export type OrderItem = Prisma.OrderItemModel
 /**
  * Model User
  * 

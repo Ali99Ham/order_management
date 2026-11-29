@@ -9,9 +9,21 @@ import { UserModule } from './user/user.module.js';
 import { WarehouseModule } from './warehouse/warehouse.module.js';
 import { PaymentModule } from './payment/payment.module.js';
 import { ProductModule } from './product/product.module.js';
+import { BullModule } from '@nestjs/bullmq';
+import { OrderExpirationModule } from './order-expiration/order-expiration.module.js';
 
 @Module({
   imports: [
+    BullModule.forRootAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => ({
+        connection: {
+          host: configService.getOrThrow('REDIS_HOST'),
+          port: configService.getOrThrow('REDIS_PORT'),
+        },
+      }),
+    }),
     ConfigModule.forRoot({
       isGlobal: true,
     }),
@@ -41,6 +53,7 @@ import { ProductModule } from './product/product.module.js';
     WarehouseModule,
     PaymentModule,
     ProductModule,
+    OrderExpirationModule,
   ],
   controllers: [AppController],
   providers: [AppService],

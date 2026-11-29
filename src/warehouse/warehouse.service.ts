@@ -1,4 +1,8 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { OrderDTO } from '../order/dto/createOrder.dto.js';
 
@@ -30,9 +34,15 @@ export class WarehouseService {
     });
   }
 
-  async unblockQtn(order: OrderDTO) {
+  async unblockQtn(orderId: string) {
+    const orderItems = await this.prismaService.orderItem.findMany({
+      where: { orderId },
+    });
+
+    if (orderItems.length == 0) throw new NotFoundException('order not found');
+
     return await this.prismaService.$transaction(async (tx) => {
-      for (const item of order.orderItems) {
+      for (const item of orderItems) {
         const result = await tx.product.updateMany({
           where: {
             id: item.productId,

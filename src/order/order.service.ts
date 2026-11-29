@@ -3,12 +3,15 @@ import { OrderDTO } from './dto/createOrder.dto.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { ORDER_STATUS } from '../generated/prisma/enums.js';
 import { WarehouseService } from '../warehouse/warehouse.service.js';
+import { InjectQueue } from '@nestjs/bullmq';
+import { Queue } from 'bullmq';
 
 @Injectable()
 export class OrderService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly wareHouseService: WarehouseService,
+    @InjectQueue('order-expiration') private readonly expirationQueue: Queue,
   ) {}
 
   async createOrder(newOrder: OrderDTO) {
@@ -29,7 +32,7 @@ export class OrderService {
     await this.wareHouseService.reserveStock(newOrder);
 
     //4-  create the order
-    return this.prisma.order.create({
+    const order = await this.prisma.order.create({
       data: {
         userId: 'd1c5c377-2d2c-4dc4-9972-3e4106a8fec3',
         status: ORDER_STATUS.PENDING,
@@ -47,6 +50,9 @@ export class OrderService {
         orderItems: true,
       },
     });
+    await this.scheduleOrderExpiration(order.id);
+
+    return order;
   }
 
   async updateOrderSessionID(orderId: string, paymentId: string) {
@@ -55,5 +61,21 @@ export class OrderService {
       data: { paymentId: paymentId },
       select: { id: true },
     });
+  }
+
+  async scheduleOrderExpiration(orderId: string) {
+    await this.expirationQueue.add(
+      'expiry-order',
+      { orderId },
+      {
+        delay: 1 * 60 * 1000,
+        jobId: `expiry-${orderId}`,
+        attempts: 4,
+        backoff: {
+          type: 'exponential',
+          delay: 1000,
+        },
+      },
+    );
   }
 }
